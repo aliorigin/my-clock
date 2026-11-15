@@ -373,10 +373,6 @@
 			position: relative;
 		}
 
-		.modal-panel.wide {
-			max-width: 950px;
-		}
-
 		@keyframes modalSlideIn {
 			from {
 				opacity: 0;
@@ -512,85 +508,6 @@
 			box-shadow: 0 0 22px var(--color-alpha50);
 		}
 
-		.schedule-nav-row {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			direction: ltr;
-			margin-top: 18px;
-		}
-
-		.schedule-nav-row .close-btn {
-			margin: 0;
-		}
-
-		.nav-btn {
-			font-size: 20px;
-		}
-
-		.day-type-label {
-			display: block;
-			margin-top: 6px;
-			font-size: 0.5em;
-			font-weight: 400;
-			color: var(--color);
-			opacity: 0.85;
-		}
-
-		.study-priorities-box {
-			margin-top: 16px;
-			padding: 14px 16px;
-			background: rgba(255,255,255,0.04);
-			border-radius: 12px;
-			border: 1px solid var(--color-alpha20);
-		}
-
-		.study-priorities-box ul {
-			list-style: none;
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px 16px;
-			margin-top: 8px;
-			font-size: clamp(11px, 1.8vw, 14px);
-		}
-
-		.study-priorities-box li::before {
-			content: '◆ ';
-			color: var(--color);
-		}
-
-		/* ─── جدول برنامه ─── */
-		.schedule-table {
-			width: 100%;
-			border-collapse: collapse;
-			margin-bottom: 20px;
-		}
-
-		.schedule-table th,
-		.schedule-table td {
-			border: 1px solid var(--color);
-			padding: 11px 14px;
-			text-align: right;
-			color: #FFFFFF;
-		}
-
-		.schedule-table th {
-			background: var(--color-alpha20);
-			font-weight: 700;
-			font-size: clamp(13px, 2vw, 17px);
-			color: var(--color);
-			text-shadow: 0 0 8px var(--color);
-		}
-
-		.schedule-table td {
-			font-size: clamp(11px, 1.8vw, 15px);
-			background: rgba(0,0,0,0.4);
-		}
-
-		.schedule-table tr:hover td {
-			background: var(--color-alpha10);
-		}
-
 		/* ─── انیمیشن‌ها ─── */
 		@keyframes fadeInUp {
 			from { opacity: 0; transform: translateY(25px); }
@@ -640,8 +557,6 @@
 
 			.modal-panel { padding: 18px 14px; }
 
-			.schedule-table th,
-			.schedule-table td { padding: 9px 8px; font-size: clamp(10px, 2.5vw, 13px); }
 		}
 
 		@media (max-width: 480px) {
@@ -722,21 +637,7 @@
 	<!-- دکمه‌های کنترل -->
 	<div class="controls-container">
 		<button class="control-btn" id="toggleSeconds" title="نمایش/مخفی کردن ثانیه">⏱</button>
-		<button class="control-btn" id="toggleSchedule" title="برنامه روزانه">☰</button>
 		<button class="control-btn" id="toggleSettings" title="تنظیمات">⚙️</button>
-	</div>
-
-	<!-- Modal برنامه روزانه -->
-	<div class="modal-overlay" id="scheduleOverlay">
-		<div class="modal-panel wide" id="schedulePanel">
-			<h2 class="modal-title" id="scheduleTitle">برنامه روزانه</h2>
-			<table class="schedule-table" id="scheduleTable"></table>
-			<div class="schedule-nav-row">
-				<button class="close-btn nav-btn" id="leftArrowBtn" title="روز بعد">←</button>
-				<button class="close-btn" id="closeSchedule">✕</button>
-				<button class="close-btn nav-btn" id="rightArrowBtn" title="روز قبل">→</button>
-			</div>
-		</div>
 	</div>
 
 	<!-- Modal تنظیمات -->
@@ -796,86 +697,6 @@
 		6: { text: 'تنها راه انجام کارهای بزرگ این است که کاری را که انجام می‌دهی دوست داشته باشی.', author: 'استیو جابز' }
 	};
 
-	const studyPriorities = [
-		'🥇 Deutsch macht — ۳h',
-		'🥈 Starten wir! — ۲h',
-		'🥉 لغت — ۱.۵h',
-		'4️⃣ YouTube — ۱h',
-		'5️⃣ گرامر — ۱h',
-		'6️⃣ Spektrum — ۳h',
-		'7️⃣ Hören + Sprechen — ۱h'
-	];
-
-	// برنامه بر اساس نوع روز: ورزش (دوشنبه/چهارشنبه/جمعه)، کارهای عقب‌افتاده (شنبه/سه‌شنبه/پنجشنبه) و یکشنبه
-	const sharedStudyRows = [
-		['07:30 - 13:30', 'مطالعه زبان'],
-		['13:30 - 14:30', 'ناهار'],
-		['14:30 - 17:30', 'مطالعه زبان'],
-		['17:30 - 18:30', 'توسعه فردی'],
-		['18:30 - 19:30', 'شام'],
-		['19:30 - 20:30', 'مطالعه پول و امور مالی'],
-		['20:30 - 22:00', 'مطالعه کامپیوتر'],
-		['22:00 - 22:30', 'کتاب‌خوانی در تخت']
-	];
-
-	const scheduleTypes = {
-		exercise: {
-			label: 'روز ورزش',
-			rows: [['06:00 - 07:30', 'ورزش + دوش گرفتن و صبحانه'], ...sharedStudyRows]
-		},
-		backlog: {
-			label: 'روز کارهای عقب‌افتاده',
-			rows: [['06:00 - 07:30', 'کارهای عقب‌افتاده + دوش گرفتن و صبحانه'], ...sharedStudyRows]
-		},
-		sunday: {
-			label: 'روز رسیدگی به خانه و تفریح',
-			rows: [
-				['08:00 - 08:30', 'بیدار شدن و صبحانه'],
-				['08:30 - 11:30', 'انجام کارهای عقب‌افتاده'],
-				['11:30 - 14:00', 'تمیز کردن خانه و دوش گرفتن'],
-				['14:00 - 15:00', 'ناهار'],
-				['15:00 - 18:00', 'فیلم دیدن یا کتاب خواندن'],
-				['18:00 - 21:30', 'گردش و خرید'],
-				['21:30 - 22:00', 'جابه‌جا و مرتب کردن خریدها'],
-				['22:00 - 22:30', 'کتاب‌خوانی در تخت']
-			]
-		}
-	};
-
-	// شماره روز JS (۰=یکشنبه) ← نوع برنامه
-	const dayTypeByIndex = ['sunday', 'exercise', 'backlog', 'exercise', 'backlog', 'exercise', 'backlog'];
-
-	// نگاشت شماره روز JS (۰=یکشنبه) به نام روز فارسی
-	const jsDayToName = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-	const persianDayNames = {
-		Sunday: 'یکشنبه', Monday: 'دوشنبه', Tuesday: 'سه‌شنبه',
-		Wednesday: 'چهارشنبه', Thursday: 'پنج‌شنبه', Friday: 'جمعه', Saturday: 'شنبه'
-	};
-
-	function toPersianTime(t) {
-		return P(t);
-	}
-
-	function getDayType(dayIndex) {
-		return scheduleTypes[dayTypeByIndex[dayIndex]];
-	}
-
-	function getDayRows(dayIndex) {
-		return getDayType(dayIndex).rows.map(([time, name]) => [toPersianTime(time), name]);
-	}
-
-	// ساعت بیداری، روتین صبحگاهی و خواب از روی ردیف‌های همان روز محاسبه می‌شود
-	function getDayInfo(dayIndex) {
-		const rows = getDayType(dayIndex).rows;
-		const first = rows[0][0];
-		const last = rows[rows.length - 1][0];
-		return {
-			wake: first.split(' - ')[0],
-			morning: first,
-			sleep: last.split(' - ').pop()
-		};
-	}
-
 	/* ═══════════════════════════════════════════
 	   وضعیت برنامه
 	═══════════════════════════════════════════ */
@@ -888,8 +709,7 @@
 		dateGlowIntensity: 56,
 		counterGlowIntensity: 8,
 		animFrameId: null,
-		lastDay: -1,
-		scheduleDayIndex: null
+		lastDay: -1
 	};
 
 	/* ═══════════════════════════════════════════
@@ -1118,7 +938,7 @@
 		}
 
 		// امتحان زبان
-		const examDate = new Date('2026-12-16T00:00:00');
+		const examDate = new Date('2026-12-13T00:00:00');
 		const examDays = Math.ceil((examDate - now) / 86400000);
 		if (examDays <= 0) {
 			examBox.innerHTML = '<div class="info-text">امتحان زبان رسیده است! 🎯</div>';
@@ -1139,7 +959,7 @@
 		aloneEl.style.textShadow = `0 0 ${15*ci/100}px #BF7FFF, 0 0 ${30*ci/100}px #9B30FF`;
 
 		// روزشمار برگشت (آبی - از 3 می 2026)
-		const backStart = new Date('2026-10-30T00:00:00');
+		const backStart = new Date('2026-11-03T00:00:00');
 		const backDays = Math.floor((now - backStart) / 86400000);
 		backEl.textContent = P(Math.max(0, backDays));
 		backEl.style.textShadow = `0 0 ${15*ci/100}px #6AB8FF, 0 0 ${30*ci/100}px #1E90FF`;
@@ -1168,78 +988,12 @@
 	   مودال‌ها
 	═══════════════════════════════════════════ */
 	function openModal(overlayId) {
-		$('scheduleOverlay').classList.remove('active');
-		$('settingsOverlay').classList.remove('active');
 		$(overlayId).classList.add('active');
 	}
 
 	function closeAllModals() {
-		$('scheduleOverlay').classList.remove('active');
 		$('settingsOverlay').classList.remove('active');
 	}
-
-	function buildSchedule(dayIndex) {
-		if (dayIndex === undefined) dayIndex = new Date().getDay();
-		dayIndex = ((dayIndex % 7) + 7) % 7; // wrap 0-6
-		state.scheduleDayIndex = dayIndex;
-
-		const dayName = jsDayToName[dayIndex];
-		const isToday = dayIndex === new Date().getDay();
-
-		const dayType = getDayType(dayIndex);
-		const dayInfo = getDayInfo(dayIndex);
-
-		$('scheduleTitle').innerHTML =
-			`برنامه روز ${persianDayNames[dayName]}${isToday ? ' (امروز)' : ''}` +
-			`<span class="day-type-label">${dayType.label}</span>`;
-
-		const rows = getDayRows(dayIndex)
-			.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`)
-			.join('');
-
-		const sleepInfo = `
-			<div style="margin-bottom:18px; padding:14px 16px; background:rgba(255,255,255,0.05); border-radius:12px; border:1px solid var(--color-alpha20); display:flex; flex-wrap:wrap; gap:14px; justify-content:center; font-size:clamp(12px,2vw,15px);">
-				<span>🌙 خواب: <strong style="color:var(--color);">${toPersianTime(dayInfo.sleep)}</strong></span>
-				<span>☀️ بیداری: <strong style="color:var(--color);">${toPersianTime(dayInfo.wake)}</strong></span>
-				<span>🧘 روتین صبحگاهی: <strong style="color:var(--color);">${toPersianTime(dayInfo.morning)}</strong></span>
-			</div>
-		`;
-
-		$('scheduleTable').innerHTML = `<thead><tr><th>زمان</th><th>فعالیت</th></tr></thead><tbody>${rows}</tbody>`;
-
-		$('schedulePanel').querySelectorAll('.sleep-info, .study-priorities-box').forEach(el => el.remove());
-
-		const sleepDiv = document.createElement('div');
-		sleepDiv.className = 'sleep-info';
-		sleepDiv.innerHTML = sleepInfo;
-		$('scheduleTable').insertAdjacentElement('beforebegin', sleepDiv);
-
-		const prioritiesDiv = document.createElement('div');
-		prioritiesDiv.className = 'study-priorities-box';
-		prioritiesDiv.innerHTML = `<strong style="color:var(--color);">📌 اولویت‌های مطالعه:</strong><ul>${studyPriorities.map(p => `<li>${p}</li>`).join('')}</ul>`;
-		$('scheduleTable').insertAdjacentElement('afterend', prioritiesDiv);
-	}
-
-	$('toggleSchedule').addEventListener('click', () => {
-		if ($('scheduleOverlay').classList.contains('active')) closeAllModals();
-		else { buildSchedule(new Date().getDay()); openModal('scheduleOverlay'); }
-	});
-
-	$('closeSchedule').addEventListener('click', closeAllModals);
-
-	$('scheduleOverlay').addEventListener('click', e => {
-		if (e.target === $('scheduleOverlay')) closeAllModals();
-	});
-
-	// فلش راست = روز قبل (مثلاً اگر امروز یکشنبه، فلش راست شنبه را نشان می‌دهد)
-	$('rightArrowBtn').addEventListener('click', () => {
-		buildSchedule(state.scheduleDayIndex - 1);
-	});
-
-	// فلش چپ = روز بعد (مثلاً اگر امروز یکشنبه، فلش چپ دوشنبه را نشان می‌دهد)
-	$('leftArrowBtn').addEventListener('click', () => {
-		buildSchedule(state.scheduleDayIndex + 1);
-	});
 
 	$('toggleSettings').addEventListener('click', () => {
 		if ($('settingsOverlay').classList.contains('active')) closeAllModals();
@@ -1317,4 +1071,4 @@
 	updateClock();
 	</script>
 </body>
-	</html>
+</html>
