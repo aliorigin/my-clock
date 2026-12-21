@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>تقویم علی</title>
+	<title>VENTEDA CLOCK</title>
 	<style>
 * { box-sizing:border-box }
 body {
@@ -35,6 +35,71 @@ body {
 .backdrop { position:fixed; inset:0; z-index:-1; pointer-events:none }
 .backdrop,.scene-sample { overflow:hidden; background:var(--scenery) }
 .sky { display:block }
+.solar-landscape { display:none }
+body[data-scene="auto"] .backdrop {
+ background:
+  radial-gradient(ellipse 60% 56% at var(--sun-x) var(--sun-y),var(--sun-glow),transparent 78%),
+  linear-gradient(var(--zenith),var(--mid-sky) 48%,var(--horizon) 81%,var(--mid-sky));
+}
+body[data-scene="auto"] .backdrop::before {
+ content:""; left:var(--sun-x); top:var(--sun-y); opacity:var(--sun-light);
+ width:clamp(36px,7vmin,88px); aspect-ratio:1; border-radius:50%; translate:-50% -50%;
+ background:linear-gradient(#fffde1,#ffcf83); box-shadow:0 0 24px #ffe4aabb,0 0 78px #ffda8599;
+}
+@media (prefers-reduced-motion:no-preference) {
+ body[data-scene="auto"] .backdrop::before { transition:left 1.5s,top 1.5s,opacity 1.5s }
+}
+body[data-scene="auto"] .starfield { opacity:var(--starlight) }
+body[data-scene="auto"] #meteors { opacity:var(--meteor-light) }
+.moon,.clouds,#precipitation { display:none }
+body[data-scene="auto"] .moon {
+ display:block; position:absolute; left:10%; top:clamp(108px,17vh,200px);
+ width:clamp(44px,9vmin,96px); aspect-ratio:1; translate:-50% -50%;
+ opacity:var(--moon-light); border-radius:50%;
+ box-shadow:0 0 26px var(--moon-glow),0 0 88px var(--moon-glow);
+}
+@media(max-width:540px) {
+ body[data-scene="auto"] .moon { top:100px; width:clamp(33px,10vw,44px); left:9% }
+}
+body[data-scene="auto"] .clouds {
+ display:block; position:absolute; inset:0; overflow:hidden;
+ background:linear-gradient(#233049,transparent 92%) 0 0 / 100% 100% no-repeat;
+ opacity:var(--cloud-opacity,.24);
+}
+.clouds canvas {
+ position:absolute; left:0; top:-8%; width:200%; height:54%;
+ filter:brightness(var(--cloud-light,.4)); transform:translateX(-25%);
+}
+.clouds canvas + canvas { top:10%; height:43%; opacity:.64; transform:translateX(-10%) }
+@media(prefers-reduced-motion:no-preference) {
+ .clouds canvas { animation:cloud-drift 176s -72s linear infinite }
+ .clouds canvas + canvas { animation-duration:109s; animation-delay:-20s }
+ .clouds { transition:opacity 1.6s ease }
+}
+@keyframes cloud-drift { from { transform:translateX(-50%) } to { transform:translateX(0) } }
+body[data-scene="auto"] #precipitation:not([hidden]) {
+ display:block; position:absolute; inset:0; width:100%; height:100%;
+}
+body[data-scene="auto"] .sky { opacity:var(--sky-visibility,1) }
+body[data-scene="auto"] .solar-landscape {
+ display:block; position:absolute; inset:64% 0 0;
+ background:
+  radial-gradient(ellipse 8% 60% at var(--sun-x) 50%,var(--sun-glow),transparent 85%) bottom / 100% 50% no-repeat,
+  linear-gradient(transparent 50%,var(--mid-sky) 50%,#050b1c);
+}
+.solar-landscape svg { width:100%; height:100% }
+.solar-landscape::after {
+ content:""; position:absolute; inset:50% 0 0;
+ background:repeating-linear-gradient(#090b201a 0 1px,transparent 1px 5px);
+}
+body[data-scene="auto"] .clock-section::before {
+ content:""; position:absolute; inset:-18px 0; z-index:-1;
+ background:radial-gradient(ellipse,#030b20d9,transparent 72%);
+}
+body[data-scene="auto"] .quote-box {
+ background:linear-gradient(90deg,transparent,#060d23bb 18% 82%,transparent); border-radius:18px;
+}
+body[data-scene="auto"] .brand { text-shadow:0 1px 5px #050916 }
 .backdrop::before,.scene-sample::before,.backdrop::after,.scene-sample::after {
  position:absolute; pointer-events:none;
 }
@@ -62,17 +127,22 @@ body[data-scene="sunset"] .quote-box,body[data-scene="nebula"] .quote-box {
 }
 .container { width:min(1080px,92%); margin:auto; display:grid; gap:16px; padding:22px 0 36px }
 .controls-container { display:flex; align-items:center; gap:10px }
-.brand { margin-left:auto; display:flex; align-items:center; gap:.3em; font-size:22px; white-space:nowrap }
-.brand svg { width:1.32em; height:1.32em; color:#66e8ff; filter:drop-shadow(0 0 7px #66e8ff55) }
+.brand {
+ margin-left:auto; display:flex; align-items:center; gap:.4em; min-height:44px;
+ color:inherit; text-decoration:none; font:700 22px/1.4 "Segoe UI",sans-serif;
+ white-space:nowrap; letter-spacing:.045em; border-radius:8px;
+}
+.brand svg { width:1.12em; height:1.12em; color:#66e8ff; filter:drop-shadow(0 0 7px #66e8ff55) }
+.brand b { font-weight:600 }
 .brand span, .quote-mark-open { color:#66e8ff }
 button { color:inherit; background:#101b31; border:1px solid #314361; border-radius:14px; min-height:44px; min-width:44px; cursor:pointer; font:inherit; padding:4px 14px }
 button:hover,button[aria-pressed=true] { border-color:#68dcef; color:#87efff }
 :focus-visible { outline:3px solid white; outline-offset:4px }
 .clock-section { position:relative; isolation:isolate; padding:28px 0 44px; direction:ltr }
 .clock-halo { position:absolute; inset:0; width:100%; height:100%; z-index:-1; color:var(--color); overflow:hidden; pointer-events:none }
-.far { --drift:1.6vw; --rise:-1vh; --period:24s; opacity:.58 }
-.middle { --drift:3vw; --rise:-1.8vh; --period:20s; opacity:.78 }
-.near { --drift:4.5vw; --rise:-2.8vh; --period:16s; opacity:.94 }
+.far { --depth:3; --drift:1.6vw; --rise:-1vh; --period:24s; opacity:.58 }
+.middle { --depth:9; --drift:3vw; --rise:-1.8vh; --period:20s; opacity:.78 }
+.near { --depth:19; --drift:4.5vw; --rise:-2.8vh; --period:16s; opacity:.94 }
 .meteor { opacity:0 }
 #clocktext { display:inline-flex; align-items:center; font:bold min(19vw,188px)/1.2 Tahoma,sans-serif; color:var(--color); text-shadow:var(--low) }
 .seconds #clocktext { font-size:min(13vw,150px) }
@@ -123,10 +193,30 @@ body:has(dialog[open]) { overflow:hidden }
 .modal-title { margin:0 0 14px; font-size:21px; line-height:44px }
 .close-btn { position:absolute; top:16px; left:0; padding:0 }
 .sections { display:flex; background:#081126; border-radius:16px; padding:4px; gap:4px }
-.sections button { flex:1; padding:4px; border-color:transparent; background:transparent; font-size:15px }
+.sections button { flex:auto; padding:4px; border-color:transparent; background:transparent; font-size:clamp(12px,3.5vw,15px) }
 .sections button[aria-pressed=true] { background:#1b3651; color:#9ceeff }
 .scenes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:6px 0 18px }
 .scene-btn { position:relative; padding:5px; background:#0b1427; font-size:14px; border-radius:15px }
+.scene-btn[data-scene="auto"] { grid-column:1/-1; display:flex; align-items:center; gap:14px; text-align:start }
+.scene-btn[data-scene="auto"] .scene-sample {
+ width:45%; height:56px; margin:0;
+ background:radial-gradient(circle at 28% 60%,#ffedb4 5%,#fba774 6%,transparent 26%),
+            linear-gradient(115deg,#3c9dcf,#cf786b 34%,#482b62 58%,#091534 86%);
+}
+.scene-btn[data-scene="auto"] small { display:block; color:#b6c8e2 }
+.solar-info { font-size:14px; color:#c8d7ee; text-align:start; line-height:1.7 }
+.solar-info p { margin:6px 0 }
+.solar-info button { font-size:14px; width:100% }
+body[data-scene="auto"] .scenes { margin-bottom:10px; gap:8px }
+body[data-scene="auto"] .scene-btn:not([data-scene="auto"]) .scene-sample { height:clamp(32px,5vh,54px) }
+body[data-scene="auto"] .scene-btn[data-scene="auto"] .scene-sample { height:44px }
+#skyPhase,#moonInfo { display:inline }
+#moonInfo::before { content:" / "; color:#8a9ab5 }
+#skyPhase { color:#91edff; font-weight:600 }
+#weatherNote { font-size:13px; margin:10px 0 6px }
+#weatherStatus { color:#99e7fd; font-size:13px; margin-bottom:0 }
+.weather-credit { order:6; justify-self:center; background:#070e21cd; border-radius:12px; font-size:13px; color:#c3d4e8; padding:5px 14px }
+.weather-credit a,#weatherNote a { color:#9aeaff; text-underline-offset:3px }
 .scene-btn[aria-pressed=true]::after {
  content:"✓"; position:absolute; top:11px; right:11px;
  background:#86f2ff; color:#09182a; width:22px; line-height:22px; border-radius:50%; font-weight:bold;
@@ -145,7 +235,7 @@ body:has(dialog[open]) { overflow:hidden }
  .close-btn { top:6px }
  .scenes { gap:6px; margin:4px 0 8px }
  .scene-sample { height:48px; margin:0 }
- #skySettings .setting-item { margin-top:2px; font-size:14px }
+ #effectsSettings .setting-item { margin-top:2px; font-size:14px }
  .modal-panel { padding-bottom:6px }
 }
 .setting-item { margin-top:12px; text-align:start }
@@ -169,11 +259,14 @@ input { display:block; width:100%; height:44px; margin:0; accent-color:#63deff; 
  .info-text,.control-btn { font-size:14px }
  .control-btn { padding:4px 9px }
  .info-value { font-size:26px }
- .brand { font-size:18px }
+ .brand { font-size:clamp(14px,4.4vw,18px); letter-spacing:.025em }
+ .controls-container { gap:6px }
  .quote-box { font-size:16px }
  .date-item,.controls-container { flex-wrap:wrap }
 }
 @media(max-width:355px) {
+ .brand svg { display:none }
+ .control-btn { padding-inline:6px }
  .counters { grid-template-columns:1fr }
  .date-item { display:block }
 }
@@ -284,6 +377,10 @@ dialog { scroll-padding-top:144px }
  button:enabled:active { scale:.96 }
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .starfield > g {
+  translate:calc(var(--look-x,0px) * var(--depth)) calc(var(--look-y,0px) * var(--depth));
+  transition:translate .45s ease-out;
+ }
  button,.brand,.brand svg,#toggleSettings span,.scene-sample,.slider,
  .info-box,.info-value,.quote-mark-open,.quote-text,.date-label,.date-value,.digit,.colon,.clock-halo {
   transition:translate .23s ease,scale .23s ease,rotate .36s ease,filter .3s ease,
@@ -310,6 +407,10 @@ dialog { scroll-padding-top:144px }
  .quote-box:hover .quote-text { translate:0 -2px }
  .quote-box:hover .quote-mark-open { translate:0 -4px; scale:1.24; rotate:-9deg }
 }
+@media (prefers-reduced-motion:reduce) {
+ /* Also stop transitions that began before the preference changed. */
+ *, *::before, *::after { transition-property:none }
+}
 </style>
 </head>
 
@@ -333,25 +434,59 @@ dialog { scroll-padding-top:144px }
      <stop offset="1" stop-color="#60acff" stop-opacity="0"/>
     </radialGradient>
    </defs>
-   <g id="meteorPath">
-    <g class="meteor" id="meteor">
+   <defs>
+    <g id="meteorShape">
      <polygon points="-164,0 0,-1.6 0,1.6" fill="url(#meteorTail)"/>
      <circle r="11" fill="url(#meteorGlow)"/>
      <circle r="2.2" fill="white"/>
     </g>
+   </defs>
+   <g id="meteors"></g>
+  </svg>
+  <svg class="moon" viewBox="0 0 100 100">
+   <defs>
+    <radialGradient id="moonSurface" cx="43%" cy="38%" r="63%">
+     <stop stop-color="#fffdf0"/><stop offset=".72" stop-color="#e5edfa"/><stop offset="1" stop-color="#a6c1de"/>
+    </radialGradient>
+    <clipPath id="moonLit"><path id="moonPhase"/></clipPath>
+    <g id="craters" fill="#516585">
+     <path d="M20 35Q15 22 34 20T47 33Q54 36 47 46T31 43Q22 45 20 35M57 24Q66 17 72 27T63 36Q55 35 57 24M61 43Q81 33 79 50T62 55Z"/>
+     <circle cx="22" cy="56" r="8"/><circle cx="31" cy="66" r="4"/>
+     <circle cx="47" cy="74" r="6"/><circle cx="68" cy="65" r="3"/>
+     <circle cx="84" cy="39" r="4"/><circle cx="63" cy="82" r="3"/>
+     <circle cx="48" cy="13" r="2"/><circle cx="12" cy="44" r="2"/>
+    </g>
+   </defs>
+   <circle cx="50" cy="50" r="48" fill="#16263f"/>
+   <use href="#craters" opacity=".11"/>
+   <g clip-path="url(#moonLit)">
+    <circle cx="50" cy="50" r="48" fill="url(#moonSurface)"/>
+    <use href="#craters" opacity=".15"/>
    </g>
   </svg>
+  <div class="clouds"><canvas></canvas><canvas></canvas></div>
+  <div class="solar-landscape">
+   <svg viewBox="0 0 1200 300" preserveAspectRatio="none">
+    <path fill="var(--mid-sky)" opacity=".74" d="M0 30 53 65 80 57 157 98 232 82 245 88 292 73 383 116 464 95 544 123 625 111 702 124 770 94 807 100 921 60 988 82 1055 32 1122 62 1200 41V150H0Z"/>
+    <path fill="var(--zenith)" d="M0 50 66 102 104 88 143 111 202 94 351 134 393 122 504 150H0ZM1200 63 1165 77 1122 65 1007 119 954 110 914 118 880 104 748 150H1200Z"/>
+    <path fill="#060b19" d="M0 113 79 137 103 132 232 160 344 171 269 176 183 172 0 200ZM1200 106 1108 133 1059 128 968 154 911 165 1084 171 1200 190ZM0 218 76 209 154 238 267 247 385 275 442 300H0ZM1200 204 1141 217 1055 215 936 255 838 272 779 300H1200Z"/>
+   </svg>
+  </div>
+  <canvas id="precipitation" hidden></canvas>
  </div>
 	<div class="container">
+		<div class="weather-credit" id="weatherCredit" hidden>
+			<span id="weatherSummary"></span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+		</div>
 
 		<div class="controls-container">
-		<strong class="brand">
-			<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-				<rect x="3" y="5" width="22" height="20" rx="6"/>
-				<path d="M9 3v5m10-5v5M4 11h20m-10 3v4l3 2"/>
+		<a class="brand" href="https://t.me/ventedax269" target="_blank" rel="noopener noreferrer"
+		   title="تلگرام @ventedax269" aria-label="VENTEDA CLOCK در تلگرام، @ventedax269" dir="ltr">
+			<b lang="en">ᴠᴇɴᴛᴇᴅᴀ <span>ᴄʟᴏᴄᴋ</span></b>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+				<path d="M2 10.6 22 3l-4 18-7.4-5.7L18 7.6l-10 5.8z"/>
 			</svg>
-			تقویم <span>علی</span>
-		</strong>
+		</a>
 		<button class="control-btn" id="toggleSeconds" title="نمایش/مخفی کردن ثانیه">ثانیه</button>
 		<button class="control-btn" id="toggleSettings" title="تنظیمات"><span aria-hidden="true">⚙</span> تنظیمات</button>
 	</div>
@@ -432,16 +567,32 @@ dialog { scroll-padding-top:144px }
 				<button class="close-btn" aria-label="بستن تنظیمات" id="closeSettings">✕</button>
 				<div class="sections" role="group" aria-label="بخش تنظیمات">
 					<button aria-controls="skySettings" aria-pressed="true">پس‌زمینه</button>
+					<button aria-controls="effectsSettings" aria-pressed="false">ستاره و شهاب</button>
 					<button aria-controls="clockSettings" aria-pressed="false">ساعت و نور</button>
 				</div>
 			</div>
 			<div id="skySettings">
 				<div class="scenes" role="group" aria-label="انتخاب پس‌زمینه">
+					<button class="scene-btn" data-scene="auto">
+						<span class="scene-sample" aria-hidden="true"><i></i></span>
+						<span>خودکار<small>از طلوع تا شب</small></span>
+					</button>
 					<button class="scene-btn" data-scene="midnight"><span class="scene-sample" aria-hidden="true"><i></i></span>نیمه‌شب</button>
 					<button class="scene-btn" data-scene="aurora"><span class="scene-sample" aria-hidden="true"><i></i></span>شفق قطبی</button>
 					<button class="scene-btn" data-scene="nebula"><span class="scene-sample" aria-hidden="true"><i></i></span>سحابی بنفش</button>
 					<button class="scene-btn" data-scene="sunset"><span class="scene-sample" aria-hidden="true"><i></i></span>غروب کوهستان</button>
 				</div>
+				<div id="solarInfo" class="solar-info" hidden>
+					<div id="skyPhase"></div>
+					<div id="moonInfo"></div>
+					<p id="locationNote" role="status"></p>
+					<button id="useLocation" aria-describedby="locationNote">استفاده از موقعیت دستگاه</button>
+					<p id="weatherNote">با فعال‌سازی آب‌وهوای محلی، هر ۱۵ دقیقه مختصات تقریبی برای دریافت وضعیت ابر و بارش به <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> فرستاده می‌شود.</p>
+					<button id="toggleWeather" aria-pressed="false" aria-describedby="weatherNote weatherStatus">فعال کردن آب‌وهوای محلی</button>
+					<p id="weatherStatus" role="status"></p>
+				</div>
+			</div>
+			<div id="effectsSettings" hidden>
 				<div class="setting-item">
 					<label for="starCount">تعداد ستاره‌ها</label><output id="starCountValue" for="starCount"></output>
 					<input type="range" min="0" max="400" value="180" class="slider" id="starCount">
@@ -449,6 +600,14 @@ dialog { scroll-padding-top:144px }
 				<div class="setting-item">
 					<label for="starSpeed">سرعت حرکت ستاره‌ها</label><output id="starSpeedValue" for="starSpeed"></output>
 					<input type="range" min="0" max="300" value="100" class="slider" id="starSpeed">
+				</div>
+				<div class="setting-item">
+					<label for="meteorCount">تعداد شهاب در دقیقه</label><output id="meteorCountValue" for="meteorCount"></output>
+					<input type="range" min="0" max="30" value="4" class="slider" id="meteorCount">
+				</div>
+				<div class="setting-item">
+					<label for="meteorSpeed">سرعت شهاب‌ها</label><output id="meteorSpeedValue" for="meteorSpeed"></output>
+					<input type="range" min="25" max="300" value="100" class="slider" id="meteorSpeed">
 				</div>
 				<p class="motion-hint">به‌دلیل فعال بودن کاهش حرکت در دستگاه، آسمان ثابت است.</p>
 			</div>
@@ -518,7 +677,11 @@ dialog { scroll-padding-top:144px }
 		counterGlowIntensity: 8,
 		scene: 'midnight',
 		starCount: 180,
-		starSpeed: 100
+		starSpeed: 100,
+		meteorCount: 4,
+		meteorSpeed: 100,
+		useLocation: false,
+		localWeather: false
 	};
 
 	/* ═══════════════════════════════════════════
@@ -592,6 +755,8 @@ try {
   if (Number.isInteger(saved[id]) && saved[id] >= Number(min) && saved[id] <= Number(max)) state[id] = saved[id];
  }
  if (scenes.some(button => button.dataset.scene === saved.scene)) state.scene = saved.scene;
+ if (saved.useLocation === true) state.useLocation = true;
+ if (state.useLocation && saved.localWeather === true) state.localWeather = true;
  if (typeof saved.showSeconds === 'boolean') state.showSeconds = saved.showSeconds;
  if (['auto','manual'].includes(saved.colorMode)) state.colorMode = saved.colorMode;
  if (colors.some(c => c.dataset.color === saved.currentColor)) state.currentColor = saved.currentColor;
@@ -608,9 +773,15 @@ function renderSettings(key) {
  if (!key || key === 'scene') {
   document.body.dataset.scene = state.scene;
   for (const button of scenes) button.setAttribute('aria-pressed',button.dataset.scene === state.scene);
+  syncSolarScene();
  }
+ if (!key || ['scene','localWeather','useLocation'].includes(key)) syncWeather();
  if (!key || key === 'starCount') setStarCount(state.starCount);
  if (!key || key === 'starSpeed') syncStarSpeed();
+ if (key === 'meteorCount') syncMeteor(true);
+ if (key === 'meteorSpeed') {
+  for (const flight of meteors.getAnimations({subtree:true})) flight.playbackRate = state.meteorSpeed / 100;
+ }
  const auto = state.colorMode === 'auto';
  $('toggleSeconds').setAttribute('aria-pressed', state.showSeconds);
  clockSection.classList.toggle('seconds', state.showSeconds);
@@ -623,7 +794,7 @@ function renderSettings(key) {
  }
  for (const slider of sliders) {
   slider.value = state[slider.id];
-  const value = P(slider.value) + (slider.id === 'starCount' ? '' : '٪');
+  const value = P(slider.value) + (slider.id.endsWith('Count') ? '' : '٪');
   slider.setAttribute('aria-valuetext', value);
   $(slider.id+'Value').textContent = value;
  }
@@ -636,6 +807,358 @@ function renderSettings(key) {
  style.setProperty('--dates', `0 0 10px rgba(203,233,255,${state.dateGlowIntensity/220})`);
  style.setProperty('--counts', `0 0 16px color-mix(in srgb,currentColor ${state.counterGlowIntensity}%, transparent)`);
 }
+
+// Solar elevation and east-to-west projection. NOAA's fractional-year approximation:
+// https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+const rad = Math.PI / 180;
+const clamp = n => Math.min(1,Math.max(0,n));
+function sunPosition(now, location) {
+ if (!location) {
+  // A symmetrical 06:00–18:00 day is only a visual estimate without coordinates.
+  const angle = ((now.getHours() + now.getMinutes()/60) - 12)*15*rad;
+  return { elevation:Math.asin(.8*Math.cos(angle))/rad, west:Math.sin(angle), peak:.8 };
+ }
+ const year = now.getUTCFullYear();
+ const start = Date.UTC(year,0,1);
+ const length = Date.UTC(year+1,0,1) - start;
+ const g = 2*Math.PI*(now.getTime()-start-43200000)/length;
+ const correction = 229.18*(.000075 + .001868*Math.cos(g) - .032077*Math.sin(g)
+                    - .014615*Math.cos(2*g) - .040849*Math.sin(2*g));
+ const decl = .006918 - .399912*Math.cos(g) + .070257*Math.sin(g)
+              - .006758*Math.cos(2*g) + .000907*Math.sin(2*g)
+              - .002697*Math.cos(3*g) + .00148*Math.sin(3*g);
+ const minutes = now.getUTCHours()*60 + now.getUTCMinutes() + correction + 4*location.longitude;
+ const angle = (minutes/4 - 180)*rad;
+ const lat = location.latitude*rad;
+ const vertical = Math.sin(lat)*Math.sin(decl) + Math.cos(lat)*Math.cos(decl)*Math.cos(angle);
+ return {
+  elevation:Math.asin(Math.max(-1,Math.min(1,vertical)))/rad,
+  west:Math.cos(decl)*Math.sin(angle),
+  peak:Math.cos(lat-decl)
+ };
+}
+
+const backdrop = document.querySelector('.backdrop');
+const locationButton = $('useLocation');
+const locationNote = $('locationNote');
+let coordinates = null, locationRequest = 0, lastSolarMinute;
+
+// Meeus, Astronomical Algorithms, ch. 48. Approximate phase from UTC, not a calendar day.
+function lunarPhase(now) {
+ const t = (now.getTime() - Date.UTC(2000,0,1,12)) / (36525*86400000);
+ const d = (297.8501921 + 445267.1114034*t - .0018819*t*t)*rad;
+ const sun = (357.5291092 + 35999.0502909*t - .0001536*t*t)*rad;
+ const moon = (134.9633964 + 477198.8675055*t + .0087414*t*t)*rad;
+ const correction = 6.289*Math.sin(moon) - 2.1*Math.sin(sun)
+  + 1.274*Math.sin(2*d-moon) + .658*Math.sin(2*d) + .214*Math.sin(2*moon) + .11*Math.sin(d);
+ const angle = ((d/rad + correction) % 360 + 360) % 360;
+ return {angle, lit:(1-Math.cos(angle*rad))/2};
+}
+
+function renderMoon(now, elevation) {
+ const {angle,lit} = lunarPhase(now);
+ const phases = ['ماه نو','هلال افزاینده','تربیع اول','ماه کوژ افزاینده','ماه کامل','ماه کوژ کاهنده','تربیع آخر','هلال کاهنده'];
+ $('moonInfo').textContent = phases[Math.round(angle/45)%8]+' · '+P(Math.round(lit*100))+'٪ روشن';
+ // Two arcs enclose the illuminated surface. The inner arc changes side at quarter phase.
+ const radius = 48*Math.abs(1-2*lit);
+ const edge = radius < .001 ? 'L50 2' : `A${radius} 48 0 0 ${lit>.5 ? 1 : 0} 50 2`;
+ const path = $('moonPhase');
+ path.setAttribute('d',`M50 2 A48 48 0 0 1 50 98 ${edge} Z`);
+ const flip = (angle>180) !== (coordinates?.latitude<0);
+ path.setAttribute('transform', flip ? 'translate(100 0) scale(-1 1)' : 'scale(1)');
+ backdrop.style.setProperty('--moon-light',clamp(-elevation/7)*(.36+.64*clamp(lit*12)));
+ backdrop.style.setProperty('--moon-glow',hexToRgba('#b3dfff',.5*lit));
+}
+
+function updateSolarScene(now) {
+ if (state.scene !== 'auto') return;
+ const minute = Math.floor(now.getTime()/60000) + '/' + now.getTimezoneOffset();
+ if (lastSolarMinute === minute) return;
+ lastSolarMinute = minute;
+ const {elevation, west, peak} = sunPosition(now,coordinates);
+ const morning = west < 0;
+ const twilight = clamp((elevation+13)/13);
+ const daylight = clamp(elevation/28);
+ const warm = twilight*(1-daylight);
+ const skyColor = (night,dawn,dusk,day) =>
+  lerpHex(lerpHex(night,morning ? dawn : dusk,twilight),day,daylight);
+ const style = backdrop.style;
+ renderMoon(now,elevation);
+ style.setProperty('--cloud-light',.28+.33*twilight+.39*daylight);
+ style.setProperty('--zenith', skyColor('#030819','#151d49','#201639','#0a3761'));
+ style.setProperty('--mid-sky', skyColor('#0c1735','#695a8c','#873f67','#3281ae'));
+ style.setProperty('--horizon', skyColor('#192f50','#ffc691','#ff854e','#a4e2e9'));
+ style.setProperty('--sun-x', (50+west*43)+'%');
+ // Fit the day's arc between the ridge and the space above the clock.
+ const height = clamp(Math.sin(elevation*rad)/Math.max(.2,peak));
+ style.setProperty('--sun-y', (69-63*height + Math.max(0,-elevation))+'%');
+ style.setProperty('--sun-light', clamp((elevation+2)/3));
+ style.setProperty('--sun-glow', hexToRgba(lerpHex('#fff8d4','#ffb15d',warm), .58*warm+.26*daylight));
+ style.setProperty('--starlight', 1-.96*clamp((elevation+10)/16));
+ style.setProperty('--meteor-light', 1-.65*twilight);
+ const phase = elevation < -12 ? 'شب' : elevation > 8 ? 'روز' : morning ? 'سپیده‌دم' : 'غروب';
+ $('skyPhase').textContent = coordinates && elevation > 0
+  ? phase+' · ارتفاع تقریبی خورشید '+P(Math.round(elevation))+' درجه'
+  : phase;
+}
+
+// Coordinates stay in memory. Only an explicit click can request permission.
+function describeLocation(note = '') {
+ locationButton.disabled = false;
+ locationButton.textContent = coordinates ? 'بازگشت به ساعت محلی' : 'استفاده از موقعیت دستگاه';
+ locationNote.textContent = coordinates
+  ? 'روشنایی از ارتفاع خورشید در موقعیت شما برآورد می‌شود. مختصات ذخیره نمی‌شود.'
+  : note+'نور آسمان با ساعت محلی و روز فرضی ۶ تا ۱۸ تنظیم می‌شود.';
+}
+
+function setLocation(point, note, enableWeather = false) {
+ coordinates = point;
+ if (!point) state.localWeather = false;
+ else if (enableWeather) state.localWeather = true;
+ lastSolarMinute = null;
+ describeLocation(note);
+ change('useLocation',Boolean(point));
+}
+
+function requestLocation(enableWeather = false) {
+ const request = ++locationRequest;
+ locationButton.disabled = true;
+ $('toggleWeather').disabled = true;
+ locationNote.textContent = 'در حال دریافت موقعیت دستگاه…';
+ const unavailable = () => {
+  if (request === locationRequest) setLocation(null,'موقعیت در دسترس نیست. ');
+ };
+ try {
+  navigator.geolocation.getCurrentPosition(({coords}) => {
+   if (request !== locationRequest) return;
+   setLocation({latitude:coords.latitude,longitude:coords.longitude},'',enableWeather);
+  }, unavailable, {enableHighAccuracy:false,maximumAge:900000,timeout:10000});
+ } catch { unavailable(); }
+}
+
+async function syncSolarScene() {
+ const request = ++locationRequest;
+ lastSolarMinute = null;
+ $('solarInfo').hidden = state.scene !== 'auto';
+ if (state.scene !== 'auto') {
+  coordinates = null;
+  return;
+ }
+ prepareClouds();
+ describeLocation();
+ if (!state.useLocation || coordinates || !navigator.permissions) return;
+ try {
+  const permission = await navigator.permissions.query({name:'geolocation'});
+  if (permission.state === 'granted' && request === locationRequest) requestLocation();
+ } catch { /* Use local time until the user opts in manually. */ }
+}
+locationButton.onclick = () => coordinates ? setLocation(null) : requestLocation();
+$('toggleWeather').onclick = () => {
+ if (!coordinates) requestLocation(true);
+ else change('localWeather',!state.localWeather);
+};
+
+// Make two seamless cloud textures once. CSS moves them independently of the clock.
+function prepareClouds() {
+ for (const canvas of document.querySelectorAll('.clouds canvas')) {
+  if (canvas.dataset.ready) continue;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) continue;
+  const w = 640, h = 192;
+  canvas.width = 2*w;
+  canvas.height = h;
+  const field = new Float32Array(w*h);
+  for (let size=64; size>=2; size/=2) {
+   const cols = w/size, rows = h/size;
+   const grid = Float32Array.from({length:cols*(rows+1)},()=>Math.random()-.5);
+   const smooth = t => t*t*(3-2*t);
+   const mix = (a,b,t) => a+(b-a)*t;
+   const weight = (size/64)**.66;
+   for (let y=0; y<h; y++) {
+    const row = Math.floor(y/size)*cols;
+    const v = smooth(y%size/size);
+    for (let x=0; x<w; x++) {
+     const col = Math.floor(x/size);
+     const a = row+col, b = row+(col+1)%cols;
+     const u = smooth(x%size/size);
+     field[y*w+x] += weight*mix(mix(grid[a],grid[b],u),mix(grid[a+cols],grid[b+cols],u),v);
+    }
+   }
+  }
+  const image = ctx.createImageData(w,h);
+  for (let i=0; i<field.length; i++) {
+   const y = Math.floor(i/w);
+   const density = clamp(.46 + field[i]*1.8 - ((y/h-.5)*2)**2);
+   const light = 210 - 65*y/h + 145*(field[i]-field[Math.max(0,i-6*w)]);
+   image.data.set([light,light+13,light+31,255*density],4*i);
+  }
+  ctx.putImageData(image,0,0);
+  ctx.drawImage(canvas,0,0,w,h,w,0,w,h);
+  canvas.dataset.ready = 'true';
+ }
+}
+
+const precipitation = $('precipitation');
+let rainFrame = 0, weather = null;
+function renderPrecipitation() {
+ cancelAnimationFrame(rainFrame);
+ precipitation.hidden = true;
+ if (!weather || (!weather.rain && !weather.snow) || document.hidden || state.scene !== 'auto') return;
+ const ctx = precipitation.getContext('2d');
+ if (!ctx) return;
+ precipitation.hidden = false;
+ const w = innerWidth, h = innerHeight;
+ const ratio = Math.min(1.5,devicePixelRatio || 1);
+ precipitation.width = Math.round(w*ratio);
+ precipitation.height = Math.round(h*ratio);
+ ctx.scale(ratio,ratio);
+ const area = Math.min(1.6,Math.max(.34,w*h/1000000));
+ const particles = [];
+ for (const kind of ['rain','snow']) {
+  if (!weather[kind]) continue;
+  const snow = kind==='snow';
+  const count = Math.round(area*(65+155*weather[kind]));
+  for (let i=0; i<count; i++) {
+   const z = .38+.62*Math.random();
+   particles.push({snow,z,x:Math.random()*(w+48),y:Math.random()*(h+48),
+    speed:z*(snow ? 64+Math.random()*50 : 720+Math.random()*340),
+    phase:Math.random()*Math.PI*2});
+  }
+ }
+ let previous = 0;
+ function draw(t) {
+  const dt = previous ? Math.min(.06,(t-previous)/1000) : 0;
+  if (previous && dt<.025) {
+   rainFrame = requestAnimationFrame(draw);
+   return;
+  }
+  previous = t;
+  ctx.clearRect(0,0,w,h);
+  ctx.lineCap = 'round';
+  ctx.fillStyle = '#f2faff';
+  ctx.strokeStyle = '#cae9ff';
+  for (const p of particles) {
+   const fall = p.speed*dt;
+   p.y = (p.y+fall)%(h+48);
+   const sway = p.snow ? Math.sin(t*.001+p.phase)*25*dt : 0;
+   p.x = (p.x-.17*fall+sway+w+48)%(w+48);
+   const x = p.x-24, y = p.y-24;
+   ctx.beginPath();
+   if (p.snow) {
+    ctx.globalAlpha = p.z*.87;
+    ctx.arc(x,y,2.55*p.z,0,2*Math.PI);
+    ctx.fill();
+   } else {
+    ctx.globalAlpha = p.z*.52;
+    ctx.lineWidth = 1.4*p.z;
+    ctx.moveTo(x,y);
+    ctx.lineTo(x+3.4*p.z,y-20*p.z);
+    ctx.stroke();
+   }
+  }
+  if (motion.matches) rainFrame = requestAnimationFrame(draw);
+ }
+ draw(performance.now());
+}
+
+// Open-Meteo current conditions, WMO codes. Never treat missing data as a storm.
+function readWeather(current) {
+ if (!Number.isFinite(current?.weather_code) || !Number.isFinite(current.cloud_cover) ||
+     !Number.isFinite(current.time) || Math.abs(Date.now()-current.time*1000)>3600000) {
+  throw Error('Missing or stale conditions');
+ }
+ const code = current.weather_code;
+ const water = Math.max(0,current.rain || 0)+Math.max(0,current.showers || 0);
+ const flakes = Math.max(0,current.snowfall || 0);
+ const rainCode = [51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code);
+ const snowCode = [71,73,75,77,85,86].includes(code);
+ const rain = water>0 ? clamp(.15+water/2) : rainCode ? .35 : 0;
+ const snow = flakes>0 ? clamp(.2+flakes) : snowCode ? .35 : 0;
+ return {rain,snow,cover:clamp(current.cloud_cover/100),time:current.time};
+}
+
+function displayWeather(data, note = '') {
+ weather = data;
+ const cover = data ? Math.max(data.cover, data.rain || data.snow ? .65 : 0) : .23;
+ backdrop.style.setProperty('--cloud-opacity',cover*.94);
+ backdrop.style.setProperty('--sky-visibility',1-.86*cover);
+ $('weatherCredit').hidden = !data;
+ if (data) {
+  const type = data.rain && data.snow ? 'باران و برف' : data.snow ? 'برف' : data.rain ? 'باران' : 'بدون بارش';
+  const summary = type+' · پوشش ابر '+P(Math.round(data.cover*100))+'٪';
+  $('weatherSummary').textContent = summary;
+  note = summary+' · ساعت '+P(new Date(data.time*1000).toTimeString().slice(0,5));
+ }
+ $('weatherStatus').textContent = note;
+ renderPrecipitation();
+}
+
+let weatherTimer, weatherRequest, nextWeather = 0;
+function stopWeatherRequest() {
+ clearTimeout(weatherTimer);
+ weatherRequest?.abort();
+ weatherRequest = null;
+}
+
+async function refreshWeather() {
+ if (document.hidden || !coordinates || !state.localWeather || state.scene !== 'auto' || weatherRequest) return;
+ clearTimeout(weatherTimer);
+ const remaining = nextWeather-Date.now();
+ if (remaining>0 && remaining<=900000) {
+  weatherTimer = setTimeout(refreshWeather,remaining);
+  return;
+ }
+ const request = new AbortController();
+ weatherRequest = request;
+ const timeout = setTimeout(()=>request.abort(),10000);
+ if (!weather) $('weatherStatus').textContent = 'در حال دریافت وضعیت هوا…';
+ const query = new URLSearchParams({
+  latitude:coordinates.latitude.toFixed(2),longitude:coordinates.longitude.toFixed(2),
+  current:'weather_code,cloud_cover,rain,showers,snowfall',timeformat:'unixtime'
+ });
+ try {
+  const response = await fetch('https://api.open-meteo.com/v1/forecast?'+query,{
+   credentials:'omit',referrerPolicy:'no-referrer',signal:request.signal
+  });
+  if (!response.ok) throw Error('Weather unavailable');
+  const data = await response.json();
+  if (weatherRequest !== request) return;
+  displayWeather(readWeather(data.current));
+ } catch {
+  if (weatherRequest !== request) return;
+  displayWeather(null,'دادهٔ هوا در دسترس نیست. ابرها نمایشی‌اند و دریافت دوباره انجام می‌شود.');
+ } finally {
+  clearTimeout(timeout);
+  if (weatherRequest === request) {
+   weatherRequest = null;
+   const delay = weather ? 900000 : 300000;
+   nextWeather = Date.now()+delay;
+   weatherTimer = setTimeout(refreshWeather,delay);
+  }
+ }
+}
+
+function syncWeather() {
+ stopWeatherRequest();
+ nextWeather = 0;
+ const enabled = state.localWeather && Boolean(coordinates);
+ const button = $('toggleWeather');
+ button.disabled = locationButton.disabled;
+ button.setAttribute('aria-pressed',enabled);
+ button.textContent = enabled ? 'خاموش کردن آب‌وهوای محلی' : 'فعال کردن آب‌وهوای محلی';
+ displayWeather(null,enabled ? '' : 'ابرها نمایشی‌اند. بارش محلی خاموش است.');
+ if (enabled) refreshWeather();
+}
+
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) stopWeatherRequest();
+ else {
+  if (weather && Date.now() >= nextWeather) displayWeather(null);
+  refreshWeather();
+ }
+ renderPrecipitation();
+});
+window.addEventListener('resize',renderPrecipitation);
 
 // Encode local civil dates on a uniform day scale, independent of DST.
 function dayNumber(date) {
@@ -733,19 +1256,19 @@ function setStarCount(count) {
 }
 
 function syncStarSpeed() {
- // Change the playback rate without jumping to a new point along the orbit.
+ // Only affect the drift, not the pointer transitions.
  for (const layer of layers) {
   for (const animation of layer.getAnimations()) {
-   animation.playbackRate = state.starSpeed / 100;
+   if (animation.animationName === 'drift') animation.playbackRate = state.starSpeed / 100;
   }
  }
 }
 
-const meteor = $('meteor');
+const meteors = $('meteors');
 let meteorTimer;
 
 function shootMeteor() {
- if (!motion.matches || document.hidden) return;
+ if (!motion.matches || document.hidden || !state.meteorCount) return;
  // Fly along the local X axis. The outer SVG group sets the heading.
  const leftward = Math.random() < .5;
  const {width,height} = sky.getBoundingClientRect();
@@ -756,24 +1279,34 @@ function shootMeteor() {
  const x = leftward ? width-start : start;
  const y = Math.random()*(height-dy);
  const distance = Math.hypot(dx,dy);
- $('meteorPath').setAttribute('transform',
+ const path = svgNode('g');
+ const meteor = svgNode('use');
+ meteor.setAttribute('href','#meteorShape');
+ meteor.setAttribute('class','meteor');
+ path.append(meteor);
+ meteors.append(path);
+ path.setAttribute('transform',
   `translate(${x} ${y}) rotate(${leftward ? 180-angle : angle})`);
- meteor.animate([
+ const flight = meteor.animate([
   { transform:'translateX(0) scaleX(.08)', opacity:0 },
   { transform:`translateX(${distance*.25}px) scaleX(.85)`, opacity:.9, offset:.25 },
   { transform:`translateX(${distance*.72}px) scaleX(1)`, opacity:1, offset:.72 },
   { transform:`translateX(${distance}px) scaleX(.25)`, opacity:0 }
  ], { duration:850 + Math.random()*350 });
- meteorTimer = setTimeout(shootMeteor, 11000 + Math.random()*11000);
+ flight.playbackRate = state.meteorSpeed / 100;
+ flight.onfinish = flight.oncancel = () => path.remove();
+ // Vary intervals around the requested average, independently of flight speed.
+ meteorTimer = setTimeout(shootMeteor, (60000 / state.meteorCount) * (.75 + Math.random()*.5));
 }
 
-function syncMeteor() {
+function syncMeteor(preview = false) {
  clearTimeout(meteorTimer);
- if (!meteor.animate) return;
- for (const flight of meteor.getAnimations()) flight.cancel();
- if (motion.matches && !document.hidden) {
-  meteorTimer = setTimeout(shootMeteor, 4500 + Math.random()*2000);
- }
+ if (!meteors.animate) return;
+ for (const flight of meteors.getAnimations({subtree:true})) flight.cancel();
+ meteors.replaceChildren();
+ if (!motion.matches || document.hidden || !state.meteorCount) return;
+ const delay = Math.min(60000/state.meteorCount, 4500 + Math.random()*2000);
+ meteorTimer = setTimeout(shootMeteor, preview === true ? 350 : delay);
 }
 
 // Leave unchanged digits in place. Only the current time is exposed to assistive technology.
@@ -819,6 +1352,7 @@ function updateClock() {
  clearTimeout(timer);
  const now = new Date();
  renderTime(P(now.toTimeString().slice(0,state.showSeconds ? 8 : 5)));
+ updateSolarScene(now);
  const color = state.colorMode === 'auto' ? getColorByTime(now) : state.currentColor;
  if (color !== lastColor) {
   document.documentElement.style.setProperty('--color',color);
@@ -834,6 +1368,27 @@ function updateClock() {
 
 const dialog = $('settingsOverlay');
 const finePointer = window.matchMedia('(hover:hover) and (pointer:fine)');
+const starfield = sky.querySelector('.starfield');
+let lookX = 0, lookY = 0, lookFrame = 0;
+function moveStars(x, y) {
+ lookX = x;
+ lookY = y;
+ if (lookFrame) return;
+ lookFrame = requestAnimationFrame(() => {
+  starfield.style.setProperty('--look-x',lookX+'px');
+  starfield.style.setProperty('--look-y',lookY+'px');
+  lookFrame = 0;
+ });
+}
+function centerStars() { moveStars(0,0); }
+window.addEventListener('pointermove', event => {
+ if (motion.matches && finePointer.matches && event.pointerType === 'mouse' && state.starCount) {
+  moveStars(1 - 2*event.clientX/innerWidth, 1 - 2*event.clientY/innerHeight);
+ }
+}, {passive:true});
+document.documentElement.addEventListener('pointerleave',centerStars);
+window.addEventListener('blur',centerStars);
+motion.addEventListener('change',centerStars);
 for (const surface of document.querySelectorAll('.info-box,.date-item,.quote-box')) {
  surface.addEventListener('pointermove', event => {
   if (!motion.matches || !finePointer.matches || event.pointerType === 'touch') return;
@@ -865,6 +1420,7 @@ document.addEventListener('visibilitychange',updateClock);
 document.addEventListener('visibilitychange',syncMeteor);
 motion.addEventListener('change',syncMeteor);
 motion.addEventListener('change',syncStarSpeed);
+motion.addEventListener('change',renderPrecipitation);
 window.addEventListener('pageshow',updateClock);
 window.addEventListener('focus',updateClock);
 renderSettings();
